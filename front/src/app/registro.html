@@ -1,0 +1,101 @@
+<section aria-labelledby="titulo-registro" class="mx-auto max-w-2xl">
+  <h1 id="titulo-registro" class="text-2xl font-bold tracking-tight sm:text-3xl">Registrar solicitud</h1>
+  <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+    @if (solicitud(); as guardada) {
+      <p class="text-sm text-slate-600">Solicitud guardada</p>
+      <h2 class="mt-1 font-mono text-2xl font-semibold">{{ guardada.folio }}</h2>
+      <p class="mt-1 text-slate-600">{{ guardada.cliente.nombre }}</p>
+      @if (resultado(); as recibido) {
+        <div class="mt-5"><app-resultado [resultado]="recibido" /></div>
+      } @else if (!evaluando()) {
+        <p class="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Pendiente de evaluación</p>
+      }
+      <div class="mt-6 flex flex-wrap gap-3">
+        @if (!resultado()) {
+          <button class="boton" type="button" (click)="evaluar(guardada)" [disabled]="evaluando()">
+            {{ evaluando() ? 'Evaluando…' : 'Evaluar solicitud' }}
+          </button>
+        } @else {
+          <button class="boton" type="button" (click)="nuevaSolicitud()">Registrar otra solicitud</button>
+        }
+      </div>
+      @if (evaluando()) {
+        <p class="mt-3 text-sm text-slate-600" role="status">La evaluación tarda entre 6 y 10 segundos.</p>
+      }
+      @if (error()) {
+        <p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert">{{ error() }}</p>
+      }
+    } @else if (cargando()) {
+      <p class="text-sm text-slate-600" role="status">Cargando clientes…</p>
+    } @else if (errorClientes()) {
+      <p class="text-sm text-red-800" role="alert">{{ errorClientes() }}</p>
+      <button class="boton-secundario mt-4" type="button" (click)="cargarClientes()">Volver a cargar</button>
+    } @else if (!clientes().length || mostrarNuevoCliente()) {
+      <h2 class="text-lg font-semibold">Registrar cliente</h2>
+      @if (!clientes().length) {
+        <p class="mt-1 text-sm text-slate-600">Aún no hay clientes registrados. Agrega uno para continuar con la solicitud.</p>
+      }
+      <form [formGroup]="formularioCliente" (ngSubmit)="crearCliente()" class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="etiqueta" for="nombre">Nombre</label>
+          <input class="campo" formControlName="nombre" id="nombre" maxlength="120" required />
+          @if (formularioCliente.controls.nombre.invalid && formularioCliente.controls.nombre.touched) {
+            <p class="mt-1 text-sm text-red-800">Ingresa el nombre.</p>
+          }
+        </div>
+        <div>
+          <label class="etiqueta" for="dni">DNI</label>
+          <input #dniInput class="campo" formControlName="dni" id="dni" type="text" inputmode="numeric"
+            maxlength="30" required (input)="filtrarDni(dniInput)" />
+          @if (formularioCliente.controls.dni.invalid && formularioCliente.controls.dni.touched) {
+            <p class="mt-1 text-sm text-red-800">Usa solo dígitos.</p>
+          }
+        </div>
+        @if (errorNuevoCliente()) {
+          <p class="text-sm text-red-800 sm:col-span-2" role="alert">{{ errorNuevoCliente() }}</p>
+        }
+        <div class="flex flex-wrap gap-3 sm:col-span-2">
+          <button class="boton" type="submit" [disabled]="creandoCliente()">
+            {{ creandoCliente() ? 'Guardando…' : 'Guardar cliente y continuar' }}
+          </button>
+          @if (clientes().length) {
+            <button class="boton-secundario" type="button" [disabled]="creandoCliente()"
+              (click)="mostrarNuevoCliente.set(false)">Volver a la solicitud</button>
+          }
+        </div>
+      </form>
+    } @else {
+      <form [formGroup]="formulario" (ngSubmit)="guardar()" class="space-y-5">
+        <div>
+          <div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+            <label class="text-sm font-semibold text-slate-800" for="cliente">Cliente</label>
+            <button class="text-sm font-semibold text-teal-800 underline underline-offset-2" type="button"
+              [disabled]="guardando()" (click)="mostrarNuevoCliente.set(true)">Registrar otro cliente</button>
+          </div>
+          <select class="campo" id="cliente" formControlName="cliente" required>
+            <option [ngValue]="null" disabled>Selecciona un cliente</option>
+            @for (cliente of clientes(); track cliente.id) {
+              <option [ngValue]="cliente.id">{{ cliente.nombre }} · {{ cliente.dni }}</option>
+            }
+          </select>
+          @if (formulario.controls.cliente.invalid && formulario.controls.cliente.touched) {
+            <p class="mt-1 text-sm text-red-800">Selecciona un cliente.</p>
+          }
+        </div>
+        <div>
+          <label class="etiqueta" for="monto">Monto solicitado</label>
+          <input #montoInput class="campo" id="monto" formControlName="monto" type="number" inputmode="decimal"
+            min="0" step="0.01" required placeholder="0.00"
+            (keydown)="bloquearSignoMonto($event)" (beforeinput)="bloquearSignoMonto($event)"
+            (paste)="bloquearSignoMonto($event)" (input)="limpiarMontoNegativo(montoInput)" />
+        </div>
+        @if (error()) {
+          <p class="rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert">{{ error() }}</p>
+        }
+        <button class="boton" type="submit" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar solicitud' }}
+        </button>
+      </form>
+    }
+  </div>
+</section>

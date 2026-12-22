@@ -1,0 +1,55 @@
+<section aria-labelledby="titulo-pendientes">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 id="titulo-pendientes" class="text-2xl font-bold tracking-tight sm:text-3xl">Solicitudes pendientes</h1>
+    <button class="boton-secundario" type="button" (click)="cargar()"
+      [disabled]="cargando() || evaluando() !== null">Actualizar</button>
+  </div>
+  @if (resultado(); as recibido) {
+    <div class="mt-4"><app-resultado [resultado]="recibido" /></div>
+  }
+  @if (error()) {
+    <p class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">{{ error() }}</p>
+  }
+  @if (cargando()) {
+    <p class="mt-5 text-sm text-slate-600" role="status">Cargando solicitudes…</p>
+  } @else if (!solicitudes().length && !error()) {
+    <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
+      <p class="text-slate-600">No hay solicitudes pendientes.</p>
+      <a class="mt-3 inline-block font-semibold text-teal-800 underline" routerLink="/">Registrar solicitud</a>
+    </div>
+  }
+  @if (solicitudes().length) {
+    <div class="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-slate-700">
+          <tr>
+            <th scope="col" class="p-4">Folio</th>
+            <th scope="col" class="p-4">Cliente</th>
+            <th scope="col" class="p-4">Monto</th>
+            <th scope="col" class="p-4">Registro</th>
+            <th scope="col" class="p-4">Reintentos</th>
+            <th scope="col" class="p-4">Acción</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @for (solicitud of solicitudes(); track solicitud.id) {
+            <tr>
+              <td class="p-4 font-mono whitespace-nowrap">{{ solicitud.folio }}</td>
+              <td class="p-4">{{ solicitud.cliente.nombre }}</td>
+              <td class="p-4 tabular-nums">{{ solicitud.monto | number:'1.2-2' }}</td>
+              <td class="p-4 whitespace-nowrap">{{ solicitud.creada_en | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="p-4 tabular-nums">{{ solicitud.api_retries }}</td>
+              <td class="p-4">
+                <button type="button" class="boton-secundario" (click)="evaluar(solicitud)"
+                  [disabled]="evaluando() !== null || cargando()"
+                  [attr.aria-label]="'Evaluar ' + solicitud.folio">
+                  {{ evaluando() === solicitud.id ? 'Evaluando…' : 'Evaluar' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

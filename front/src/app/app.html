@@ -1,0 +1,14 @@
+<header class="border-b border-slate-200 bg-white">
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
+    <a routerLink="/" class="text-lg font-bold tracking-tight text-teal-900">Crédito Express</a>
+    <nav aria-label="Principal" class="flex gap-1 sm:gap-2">
+      <a class="nav-link" routerLink="/" routerLinkActive="nav-activo"
+        [routerLinkActiveOptions]="{exact: true}" ariaCurrentWhenActive="page">Registro</a>
+      <a class="nav-link" routerLink="/pendientes" routerLinkActive="nav-activo"
+        ariaCurrentWhenActive="page">Pendientes</a>
+    </nav>
+  </div>
+</header>
+<main class="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
+  <router-outlet />
+</main>

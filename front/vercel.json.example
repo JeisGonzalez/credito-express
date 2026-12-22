@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://REEMPLAZAR-CON-DJANGO.vercel.app/api/:path*" },
+    { "source": "/pendientes", "destination": "/index.html" }
+  ]
+}
